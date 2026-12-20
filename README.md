@@ -1,10 +1,12 @@
-# llama.rn
+# qubit.rn
 
 [![Actions Status](https://github.com/tapiocaTakeshi/qubit.rn/workflows/CI/badge.svg)](https://github.com/tapiocaTakeshi/qubit.rn/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![npm](https://img.shields.io/npm/v/qubit.rn.svg)](https://www.npmjs.com/package/qubit.rn/)
 
-React Native binding of [llama.cpp](https://github.com/ggerganov/llama.cpp) - LLM inference in C/C++
+React Native binding of [qubit.cpp](https://github.com/tapiocaTakeshi/qubit.cpp), a fork of [llama.cpp](https://github.com/ggml-org/llama.cpp) - LLM inference in C/C++
+
+qubit.rn is a fork of [llama.rn](https://github.com/mybigday/llama.rn) by [BRICKS](https://bricks.tools), published on npm as [`qubit.rn`](https://www.npmjs.com/package/qubit.rn). Its JavaScript API is the same as llama.rn's, so code written for llama.rn works after changing the import to `qubit.rn`.
 
 **Key Features:**
 
@@ -16,9 +18,9 @@ React Native binding of [llama.cpp](https://github.com/ggerganov/llama.cpp) - LL
 - **Grammar Sampling**: GBNF and JSON schema support for structured, constrained output generation
 
 > [!IMPORTANT]
-> **Starting with v0.10**, `llama.rn` requires React Native's **New Architecture**.
+> `qubit.rn` requires React Native's **New Architecture**.
 >
-> For **Old Architecture** support or documentation for v0.9.x, please refer to the [`v0.9` branch](https://github.com/mybigday/llama.rn/tree/v0.9).
+> For **Old Architecture** support, use upstream llama.rn v0.9.x (see its [`v0.9` branch](https://github.com/mybigday/llama.rn/tree/v0.9)).
 
 ## Installation
 
@@ -26,11 +28,11 @@ React Native binding of [llama.cpp](https://github.com/ggerganov/llama.cpp) - LL
 npm install qubit.rn
 ```
 
-`llama.rn` downloads the pre-built `ios/rnllama.xcframework` and `android/src/main/jniLibs` from the matching GitHub release during `postinstall`. Existing downloads are reused, and each archive is verified with SHA-256 before extraction.
+`qubit.rn` downloads the pre-built `ios/rnllama.xcframework` and `android/src/main/jniLibs` from the matching GitHub release during `postinstall`. Existing downloads are reused, and each archive is verified with SHA-256 before extraction.
 
 #### Bun
 
-Bun does not run dependency lifecycle scripts unless the package is trusted. If you install `llama.rn` with Bun and want the native downloads to run automatically, add it to `trustedDependencies` and re-run `bun install`:
+Bun does not run dependency lifecycle scripts unless the package is trusted. If you install `qubit.rn` with Bun and want the native downloads to run automatically, add it to `trustedDependencies` and re-run `bun install`:
 
 ```json
 {
@@ -48,18 +50,18 @@ node ./node_modules/qubit.rn/install/download-native-artifacts.js
 
 Please re-run `npx pod-install` again.
 
-By default, `llama.rn` will use pre-built `rnllama.xcframework` for iOS. If you want to build from source, please set `RNLLAMA_BUILD_FROM_SOURCE` to `1` in your Podfile.
+By default, `qubit.rn` will use pre-built `rnllama.xcframework` for iOS. If you want to build from source, please set `RNLLAMA_BUILD_FROM_SOURCE` to `1` in your Podfile.
 
 #### Android
 
 Add proguard rule if it's enabled in project (android/app/proguard-rules.pro):
 
 ```proguard
-# llama.rn
+# qubit.rn
 -keep class com.rnllama.** { *; }
 ```
 
-By default, `llama.rn` will use pre-built libraries for Android. If you want to build from source, please set `rnllamaBuildFromSource` to `true` in `android/gradle.properties`.
+By default, `qubit.rn` will use pre-built libraries for Android. If you want to build from source, please set `rnllamaBuildFromSource` to `true` in `android/gradle.properties`.
 
 ##### OpenCL (GPU acceleration)
 
@@ -72,7 +74,7 @@ By default, `llama.rn` will use pre-built libraries for Android. If you want to 
 - Confirm the target device has HTP (Hexagon Tensor Processor), Qualcomm SM8450+ (8 gen 1 or newer) devices are currently supported & tested).
 - Add `<uses-native-library android:name="libcdsprpc.so" android:required="false" />` to your app manifest so the loader can be loaded at runtime.
 - Add param `devices: ['HTP0']` (or `HTP*` for all HTP sessions) to use HTP devices.
-- llama.rn sets `GGML_HEXAGON_HOSTBUF=0` unless your app already set it. When it is on, CPU-side weights go to the HTP host buffer even without `devices: ['HTP0']`. On an SM8550 that cut CPU decode from about 20 to 12 tok/s and made Gemma 4 E2B fail to load on HTP. To turn it on anyway, call `Os.setenv("GGML_HEXAGON_HOSTBUF", "1", true)` before llama.rn loads.
+- qubit.rn sets `GGML_HEXAGON_HOSTBUF=0` unless your app already set it. When it is on, CPU-side weights go to the HTP host buffer even without `devices: ['HTP0']`. On an SM8550 that cut CPU decode from about 20 to 12 tok/s and made Gemma 4 E2B fail to load on HTP. To turn it on anyway, call `Os.setenv("GGML_HEXAGON_HOSTBUF", "1", true)` before qubit.rn loads.
 - Configure `n_gpu_layers` (> 0) when calling `initLlama` to offload layers to the GPU. The native result exposes `gpu`, `reasonNoGPU`, `devices`, so you can confirm runtime behaviour.
 
 #### Expo
@@ -269,7 +271,7 @@ and can be disabled per request with `speculative: false`. Acceptance statistics
 
 ## Multimodal (Vision & Audio)
 
-`llama.rn` supports multimodal capabilities including vision (images) and audio processing. This allows you to interact with models that can understand both text and media content.
+`qubit.rn` supports multimodal capabilities including vision (images) and audio processing. This allows you to interact with models that can understand both text and media content.
 
 ### Supported Media Formats
 
@@ -443,7 +445,7 @@ console.log('Media positions:', tokenizeResult.chunk_pos_media)
 
 ## Tool Calling
 
-`llama.rn` has universal tool call support by using [minja](https://github.com/google/minja) (as Jinja template parser) and [chat.cpp](https://github.com/ggerganov/llama.cpp/blob/master/common/chat.cpp) in llama.cpp.
+`qubit.rn` has universal tool call support by using [minja](https://github.com/google/minja) (as Jinja template parser) and [chat.cpp](https://github.com/ggerganov/llama.cpp/blob/master/common/chat.cpp) in llama.cpp.
 
 Example:
 
@@ -503,7 +505,7 @@ GBNF (GGML BNF) is a format for defining [formal grammars](https://en.wikipedia.
 
 You can see [GBNF Guide](https://github.com/ggerganov/llama.cpp/tree/master/grammars) for more details.
 
-`llama.rn` provided a built-in function to convert JSON Schema to GBNF:
+`qubit.rn` provides a built-in function to convert JSON Schema to GBNF:
 
 Example gbnf grammar:
 ```bnf
@@ -564,7 +566,7 @@ Also, this is how `json_schema` works in `response_format` during completion, it
 
 ## Parallel Decoding
 
-llama.rn supports slot-based parallel request processing for concurrent completion requests, enabling multiple prompts to be processed simultaneously with automatic queue management. It is similar to the llama.cpp server.
+qubit.rn supports slot-based parallel request processing for concurrent completion requests, enabling multiple prompts to be processed simultaneously with automatic queue management. It is similar to the llama.cpp server.
 
 ### Usage
 
@@ -757,7 +759,7 @@ results.forEach((result, index) => {
 > [!WARNING]
 > **Experimental.** The TTS / codec integration is not production-ready. The API surface may change without a major version bump, and several model families do not yet produce correct speech on all backends — see [Tested models](#tested-models) before picking one.
 
-`llama.rn` runs on-device neural text-to-speech through [codec.cpp](https://github.com/mybigday/codec.cpp) as the audio-codec / vocoder backend. Load a TTS backbone as usual, attach its codec (vocoder) GGUF, then drive the synthesis flow the library detects for the model.
+`qubit.rn` runs on-device neural text-to-speech through [codec.cpp](https://github.com/mybigday/codec.cpp) as the audio-codec / vocoder backend. Load a TTS backbone as usual, attach its codec (vocoder) GGUF, then drive the synthesis flow the library detects for the model.
 
 ### Supported models
 
@@ -862,9 +864,9 @@ await ctx.initVocoder({
 
 - **OuteTTS / NeuTTS**: the codec GGUFs in the `BricksDisplay/OuteTTS-*-GGUF` / `NeuTTS-*-GGUF` repos carry the builtin voices as the reference prompt (`caps.builtinVoices`); OuteTTS codecs without them are not supported. Use a codec GGUF only with its own repo's backbone: OuteTTS voices are stored as that backbone's token ids. OuteTTS 0.2 / 0.3 decode with OuteAI's WavTokenizer (the codec in those repos), not `wavtokenizer-large-speech-75tokens`. NeuTTS voice transcripts are espeak phonemes with stress marks, so phonemize the input the same way.
 - **Qwen3-TTS CustomVoice**: the codec GGUFs in the `BricksDisplay/Qwen3-TTS-12Hz-*-CustomVoice-GGUF` repos carry the builtin voices (`caps.builtinVoices`, default `vivian`); pick one with `getFormattedAudioCompletion({ prompt, speaker: 'ryan' })`. A `LlamaSpeaker` wins over the builtin voice. The 1.7B takes an `instruct` (how to speak, e.g. `'Speak slowly in a sad, quiet whisper.'`); `caps.canTakeInstruct` says whether a model does.
-- **Soprano**: `Soprano-1.1-80M-soprano-tok.*.gguf` declares the `soprano` pre-tokenizer, which llama.rn patches into llama.cpp and which matches the upstream tokenizer; the plain `Soprano-1.1-80M.*.gguf` files keep the `gpt-2` pre-tokenizer for older llama.rn releases.
+- **Soprano**: `Soprano-1.1-80M-soprano-tok.*.gguf` declares the `soprano` pre-tokenizer, which qubit.rn patches into llama.cpp and which matches the upstream tokenizer; the plain `Soprano-1.1-80M.*.gguf` files keep the `gpt-2` pre-tokenizer for older llama.rn releases.
 - **CSM**: codec GGUFs downloaded from `BricksDisplay/CSM-1B-GGUF` before 2026-10-20 lack the audio-end metadata and run to the frame cap; download them again, or pass `kv_overrides: ['codec.lm.eos_code_c0=int:0', 'codec.lm.eos_min_step=int:1']` to `initVocoder`.
-- **Chatterbox (T3)** decodes a guidance pair: create the context with `n_parallel` >= 2, or turn the guidance off at load with `initVocoder({ kv_overrides: ['codec.lm.chatterbox.sampling.cfg_weight=float:0'] })`; otherwise `getFormattedAudioCompletion` throws. Turbo needs one sequence. The Multilingual backbones in `BricksDisplay/Chatterbox-Multilingual-TTS-GGUF` since 2026-10-21 (`chatterbox-mtl-<q>.gguf` with `codec-<q>.gguf`) carry T3's text tokenizer as their vocab (`tokenizer.ggml.pre = chatterbox`), so llama.rn tokenizes the prompt; the older vocab-less files still work through codec.cpp's own tokenizer. `[lang]` tags and other language preparation stay the caller's.
+- **Chatterbox (T3)** decodes a guidance pair: create the context with `n_parallel` >= 2, or turn the guidance off at load with `initVocoder({ kv_overrides: ['codec.lm.chatterbox.sampling.cfg_weight=float:0'] })`; otherwise `getFormattedAudioCompletion` throws. Turbo needs one sequence. The Multilingual backbones in `BricksDisplay/Chatterbox-Multilingual-TTS-GGUF` since 2026-10-21 (`chatterbox-mtl-<q>.gguf` with `codec-<q>.gguf`) carry T3's text tokenizer as their vocab (`tokenizer.ggml.pre = chatterbox`), so qubit.rn tokenizes the prompt; the older vocab-less files still work through codec.cpp's own tokenizer. `[lang]` tags and other language preparation stay the caller's.
 - **CosyVoice / BreezyVoice** always needs a decoder speaker: a builtin voice (`caps.builtinVoices`, e.g. `zh_female`) or a `LlamaSpeaker`. A `LlamaSpeaker` with `refText` (the clip's transcript) runs zero-shot cloning; without it, cross-lingual. Zero-shot puts the reference's speech tokens in the backbone context ahead of the text (BreezyVoice: 50 per second, so a 10 s clip is about 500 positions and a 30 s clip about 1500), so `n_ctx` has to cover the reference plus the output. Sampling is the completion's (the backbone GGUF's `general.sampling.*` unless set); upstream's repetition-aware sampling is approximated by a repetition penalty over the last 10 tokens.
 - **BreezyVoice** reads Mandarin with 注音 (bopomofo) annotations that upstream adds with g2pw. `caps.requiresPhonemes` is true for it, and the `phonemizer` hook is where to add them; plain text works but polyphones may be misread.
 - CosyVoice-300M / BreezyVoice use a llama.cpp arch (`cosyvoice`) whose relative positions are a KQ bias, which flash attention does not take. Use an F16 KV cache with them; a quantized V cache forces flash attention.
@@ -903,12 +905,12 @@ Caveats:
 - The example app's **Text-to-Speech** screen wires each family end-to-end (download → init → synthesize → play).
 - This is audio *output*. Audio *input* (understanding) is a separate feature — see [Multimodal (Vision & Audio)](#multimodal-vision--audio).
 
-## Mock `llama.rn`
+## Mock `qubit.rn`
 
-We have provided a mock version of `llama.rn` for testing purpose you can use on Jest:
+We have provided a mock version of `qubit.rn` for testing purpose you can use on Jest:
 
 ```js
-jest.mock('llama.rn', () => require('llama.rn/jest/mock'))
+jest.mock('qubit.rn', () => require('qubit.rn/jest/mock'))
 ```
 
 ## NOTE
@@ -925,11 +927,24 @@ Android:
 - Currently only supported arm64-v8a / x86_64 platform, this means you can't initialize a context on another platforms. The 64-bit platform are recommended because it can allocate more memory for the model.
 - The OpenCL backend is supported, but currently it limited to Qualcomm Adreno GPU and Q4_0 / Q6_K data types. Please check [OpenCL backend](https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/OPENCL.md) for more details.
 
+## Releasing
+
+Releases are built and published by GitHub Actions:
+
+1. Bump `version` in `package.json` on `main` (e.g. `0.13.1`).
+2. Push the matching tag (`v0.13.1`), or publish a GitHub release that creates it. [`release.yml`](.github/workflows/release.yml) builds the Android and iOS native libraries, uploads them to the GitHub release and runs `npm publish`. The tag must match the version in `package.json`.
+3. If the build and upload succeeded but `npm publish` failed, run [`npm-release.yml`](.github/workflows/npm-release.yml) from the Actions tab with that tag. It publishes the existing release to npm without rebuilding; tick `dry_run` to try it first.
+
+Publishing needs an npm token with publish rights in the `NPM_TOKEN_1Y` repository secret.
+
 ## Contributing
 
 See the [contributing guide](CONTRIBUTING.md) to learn how to contribute to the repository and the development workflow.
 
 ## Apps using `llama.rn`
+
+These apps use upstream [llama.rn](https://github.com/mybigday/llama.rn), whose API qubit.rn shares.
+
 
 - [BRICKS](https://bricks.tools): Our product for building interactive signage in simple way. We provide LLM functions as Generator LLM/Assistant.
 - [ChatterUI](https://github.com/Vali-98/ChatterUI): Simple frontend for LLMs built in react-native.
@@ -954,10 +969,5 @@ Made with [create-react-native-library](https://github.com/callstack/react-nativ
 ---
 
 <p align="center">
-  <a href="https://bricks.tools">
-    <img width="90px" src="https://avatars.githubusercontent.com/u/17320237?s=200&v=4">
-  </a>
-  <p align="center">
-    Built and maintained by <a href="https://bricks.tools">BRICKS</a>.
-  </p>
+  Forked from <a href="https://github.com/mybigday/llama.rn">llama.rn</a>, built and maintained by <a href="https://bricks.tools">BRICKS</a>.
 </p>
