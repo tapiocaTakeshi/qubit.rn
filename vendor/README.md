@@ -7,7 +7,7 @@ files in place.
 
 | Directory | Upstream | What is vendored |
 | --- | --- | --- |
-| `llama.cpp/` | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | `include/`, `src/`, `common/`, `ggml/{include,src}` (CPU, Metal, BLAS, OpenCL, Hexagon, CUDA, Vulkan, WebGPU backends), the library part of `tools/mtmd/`, `vendor/{nlohmann,hash,miniaudio,stb,sheredom,cpp-httplib}`, and the CMake project files |
+| `llama.cpp/` | [tapiocaTakeshi/qubit.cpp](https://github.com/tapiocaTakeshi/qubit.cpp) (fork of [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)) | `include/`, `src/`, `common/`, `ggml/{include,src}` (CPU, Metal, BLAS, OpenCL, Hexagon, CUDA, Vulkan, WebGPU backends), the library part of `tools/mtmd/`, `vendor/{nlohmann,hash,miniaudio,wuffs,sheredom,cpp-httplib}`, and the CMake project files |
 | `codec.cpp/` | [mybigday/codec.cpp](https://github.com/mybigday/codec.cpp) | `include/`, `src/`, `common/`, `examples/utils/` |
 | `OpenCL-Headers/` | [KhronosGroup/OpenCL-Headers](https://github.com/KhronosGroup/OpenCL-Headers) | `CL/` |
 | `OpenCL-ICD-Loader/` | [KhronosGroup/OpenCL-ICD-Loader](https://github.com/KhronosGroup/OpenCL-ICD-Loader) | the CMake project that builds the Android `libOpenCL.so` link stub |
@@ -40,8 +40,8 @@ commit is in `VERSIONS` and `src/version.ts`.
    [When a patch stops applying](#when-a-patch-stops-applying)), then commit
    the result.
 
-The daily `sync-llama-cpp` workflow does exactly this for the newest llama.cpp
-`bNNNNN` release via `scripts/update-llama-cpp.sh`, on the `auto/sync-llama.cpp`
+The daily `sync-llama-cpp` workflow does exactly this for the newest commit of
+qubit.cpp's default branch via `scripts/update-llama-cpp.sh`, on the `auto/sync-llama.cpp`
 branch. The branch and its PR are pushed even when the sync or a build fails
 (the PR description says which step broke), and while that PR is open later
 runs commit on top of the branch instead of resetting it, so fixes pushed there
