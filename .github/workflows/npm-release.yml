@@ -1,0 +1,99 @@
+# Publishes an existing GitHub release to npm without rebuilding the native
+# libraries: it downloads the archives release.yml uploaded, writes their
+# SHA-256 into install/native-artifacts.json and runs npm publish.
+# Use it when release.yml built and uploaded everything but the npm step failed
+# or was skipped.
+name: npm Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (e.g. v0.13.0). Must match the version in package.json at that tag.
+        required: true
+        type: string
+      dry_run:
+        description: Run npm publish --dry-run instead of publishing.
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Validate tag
+        id: package
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "Tag $TAG does not match package version v$VERSION" >&2
+            exit 1
+          fi
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION is already on npm" >&2
+            exit 1
+          fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Download release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          for asset in \
+            llama-rn-android-jni-libs.tar.gz \
+            llama-rn-android-package-extras.tar.gz \
+            llama-rn-ios-xcframework.tar.gz; do
+            if ! gh release download "$TAG" --pattern "$asset" --dir .; then
+              echo "Release $TAG has no $asset. Run release.yml for this tag first." >&2
+              exit 1
+            fi
+          done
+
+      # bin/ (HTP and OpenCL stub libraries) and htp/v73 are not downloaded at
+      # install time, so the package must carry them.
+      - name: Extract package extras
+        run: tar -xzf llama-rn-android-package-extras.tar.gz
+
+      - name: Write native artifact manifest
+        run: node ./install/write-native-artifacts-manifest.js
+
+      - name: Configure npm authentication
+        if: ${{ !inputs.dry_run }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN_1Y }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "The NPM_TOKEN_1Y repository secret is not set" >&2
+            exit 1
+          fi
+          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
+
+      - name: Publish package
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --dry-run
+          else
+            npm publish
+          fi

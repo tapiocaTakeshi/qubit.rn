@@ -54,6 +54,12 @@ jobs:
       - name: Package Android JNI libraries
         run: tar -czf llama-rn-android-jni-libs.tar.gz android/src/main/jniLibs
 
+      # Files the npm package ships besides the two native archives (HTP and
+      # OpenCL stub libraries). Uploaded to the release so npm-release.yml can
+      # publish again without rebuilding.
+      - name: Package Android package extras
+        run: tar -czf llama-rn-android-package-extras.tar.gz bin vendor/llama.cpp/ggml/src/ggml-hexagon/htp/v73
+
       - name: Upload Android build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -62,6 +68,7 @@ jobs:
             bin/
             vendor/llama.cpp/ggml/src/ggml-hexagon/htp/v73/
             llama-rn-android-jni-libs.tar.gz
+            llama-rn-android-package-extras.tar.gz
           retention-days: 1
 
   publish:
@@ -135,11 +142,13 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" \
               llama-rn-android-jni-libs.tar.gz \
+              llama-rn-android-package-extras.tar.gz \
               llama-rn-ios-xcframework.tar.gz \
               --clobber
           else
             gh release create "$RELEASE_TAG" \
               llama-rn-android-jni-libs.tar.gz \
+              llama-rn-android-package-extras.tar.gz \
               llama-rn-ios-xcframework.tar.gz \
               --target "$GITHUB_SHA" \
               --title "$RELEASE_TAG" \
