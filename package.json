@@ -1,5 +1,5 @@
 {
-  "name": "llama.rn",
+  "name": "qubit.rn",
   "version": "0.13.0",
   "description": "React Native binding of llama.cpp",
   "main": "lib/commonjs/index",
@@ -69,16 +69,16 @@
     "llama",
     "llama-2"
   ],
-  "repository": "https://github.com/mybigday/llama.rn",
+  "repository": "https://github.com/tapiocaTakeshi/qubit.rn",
   "bin": {
     "llama-rn-download-artifacts": "./install/download-native-artifacts.js"
   },
   "author": "Jhen-Jie Hong <developer@jhen.me> (https://github.com/mybigday)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/mybigday/llama.rn/issues"
+    "url": "https://github.com/tapiocaTakeshi/qubit.rn/issues"
   },
-  "homepage": "https://github.com/mybigday/llama.rn#readme",
+  "homepage": "https://github.com/tapiocaTakeshi/qubit.rn#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
