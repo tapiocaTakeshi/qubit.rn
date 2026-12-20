@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # CI entry point of .github/workflows/sync-llama-cpp.yml: bump LLAMA_CPP_REF in
-# vendor/VERSIONS to the latest llama.cpp bNNNNN release, re-vendor with
+# vendor/VERSIONS to the latest commit of LLAMA_CPP_REPO (the qubit.cpp fork of
+# llama.cpp; set LLAMA_CPP_BRANCH to follow a branch other than the default one), re-vendor with
 # scripts/sync-vendor.sh, and commit the result on the current branch.
 #
 # The workflow owns the branch: it checks out auto/sync-llama.cpp (on top of
@@ -12,31 +13,23 @@ set -euo pipefail
 
 VERSIONS_FILE="vendor/VERSIONS"
 
-echo "🔍 Checking latest llama.cpp build release..."
-RELEASES_URL="https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=100"
-if [[ -n "${GITHUB_TOKEN:-}" ]]; then
-  RELEASES=$(curl -fsSL -H "Authorization: token $GITHUB_TOKEN" "$RELEASES_URL")
-else
-  RELEASES=$(curl -fsSL "$RELEASES_URL")
-fi
+# llama.cpp comes from the fork named by LLAMA_CPP_REPO (qubit.cpp), which has
+# no bNNNNN releases: track the head of its default branch instead.
+LLAMA_CPP_REPO=$(sed -n 's/^LLAMA_CPP_REPO=//p' "$VERSIONS_FILE")
+LLAMA_CPP_BRANCH="${LLAMA_CPP_BRANCH:-HEAD}"
 
-# GitHub's /releases/latest endpoint excludes prereleases and may return a
-# stable vX.Y.Z tag older than the rolling bNNNNN builds we vendor.
-LATEST_TAG=$(jq -r '
-  map(select(.tag_name | test("^b[0-9]+$")))
-  | max_by(.tag_name | ltrimstr("b") | tonumber)
-  | .tag_name // empty
-' <<< "$RELEASES")
+echo "🔍 Checking latest commit of $LLAMA_CPP_REPO ($LLAMA_CPP_BRANCH)..."
+LATEST_TAG=$(git ls-remote "$LLAMA_CPP_REPO" "$LLAMA_CPP_BRANCH" | awk 'NR == 1 { print $1 }')
 
 if [[ -z "$LATEST_TAG" ]]; then
-  echo "❌ Failed to fetch latest build tag"
+  echo "❌ Failed to resolve the latest commit"
   exit 1
 fi
 
 CURRENT_TAG=$(sed -n 's/^LLAMA_CPP_REF=//p' "$VERSIONS_FILE")
 
-echo "📌 Latest tag: $LATEST_TAG"
-echo "📦 Current tag in $VERSIONS_FILE: $CURRENT_TAG"
+echo "📌 Latest commit: $LATEST_TAG"
+echo "📦 Current ref in $VERSIONS_FILE: $CURRENT_TAG"
 
 commit_if_changed() {
   local message="$1"
@@ -52,14 +45,14 @@ commit_if_changed() {
 if [[ "$LATEST_TAG" == "$CURRENT_TAG" ]]; then
   echo "✅ Already at $LATEST_TAG"
   echo "🛠 Re-running the vendor sync to make sure vendor/ matches the pins..."
-  COMMIT_MESSAGE="chore(sync): re-vendor llama.cpp $CURRENT_TAG (no version change)"
+  COMMIT_MESSAGE="chore(sync): re-vendor qubit.cpp ${CURRENT_TAG:0:7} (no version change)"
 else
-  echo "📥 Updating llama.cpp to $LATEST_TAG..."
+  echo "📥 Updating qubit.cpp to $LATEST_TAG..."
   tmp=$(mktemp)
   sed "s/^LLAMA_CPP_REF=.*/LLAMA_CPP_REF=$LATEST_TAG/" "$VERSIONS_FILE" > "$tmp"
   mv "$tmp" "$VERSIONS_FILE"
   echo "🛠 Vendoring sources and applying patches..."
-  COMMIT_MESSAGE="chore: update llama.cpp to $LATEST_TAG"
+  COMMIT_MESSAGE="chore: update qubit.cpp to ${LATEST_TAG:0:7}"
 fi
 
 SYNC_STATUS=0

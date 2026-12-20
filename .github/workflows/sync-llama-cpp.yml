@@ -102,6 +102,7 @@ jobs:
 
           # Upstream clone left behind by scripts/sync-vendor.sh
           LLAMA_CPP_REPO="${LLAMA_RN_CACHE_DIR:-$HOME/.cache/llama.rn}/llama.cpp"
+          LLAMA_CPP_URL=$(sed -n 's/^LLAMA_CPP_REPO=//p' vendor/VERSIONS)
 
           # Generate llama.cpp changelog if versions differ
           LLAMA_CHANGELOG=""
@@ -111,7 +112,7 @@ jobs:
             while IFS= read -r line; do
               COMMIT_HASH=$(echo "$line" | cut -d' ' -f1)
               COMMIT_MSG=$(echo "$line" | cut -d' ' -f2-)
-              LLAMA_CHANGELOG+="- [\`${COMMIT_HASH:0:7}\`](https://github.com/ggml-org/llama.cpp/commit/$COMMIT_HASH) $COMMIT_MSG"$'\n'
+              LLAMA_CHANGELOG+="- [\`${COMMIT_HASH:0:7}\`]($LLAMA_CPP_URL/commit/$COMMIT_HASH) $COMMIT_MSG"$'\n'
             done < <(git -C "$LLAMA_CPP_REPO" log "${PREVIOUS_TAG}..${CURRENT_TAG}" --oneline --no-merges 2>/dev/null | head -50)
 
             if [[ -z "$LLAMA_CHANGELOG" ]]; then

@@ -144,14 +144,15 @@ LLAMA_CPP_PATHS=(
   tools/mtmd/mtmd.h
 
   # vendor/CMakeLists.txt adds every one of these; cpp-httplib and sheredom
-  # are only reached through common/ (download.cpp, subproc.cpp).
+  # are only reached through common/ (download.cpp, subproc.cpp); wuffs is
+  # mtmd-helper.cpp's image decoder.
   vendor/CMakeLists.txt
   vendor/cpp-httplib
   vendor/hash
   vendor/miniaudio
   vendor/nlohmann
   vendor/sheredom
-  vendor/stb
+  vendor/wuffs
 )
 
 # Exported by a directory pathspec above but not wanted.
