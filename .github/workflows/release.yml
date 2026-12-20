@@ -85,6 +85,17 @@ jobs:
         with:
           bootstrap: metal
 
+      # Fail before the iOS build rather than after it.
+      - name: Check npm token
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_to_npm }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN_1Y }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The NPM_TOKEN_1Y repository secret is not set (Settings > Secrets and variables > Actions)" >&2
+            exit 1
+          fi
+
       - name: Resolve release version
         id: release
         env:
