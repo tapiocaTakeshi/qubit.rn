@@ -1,8 +1,8 @@
 # llama.rn
 
-[![Actions Status](https://github.com/mybigday/llama.rn/workflows/CI/badge.svg)](https://github.com/mybigday/llama.rn/actions)
+[![Actions Status](https://github.com/tapiocaTakeshi/qubit.rn/workflows/CI/badge.svg)](https://github.com/tapiocaTakeshi/qubit.rn/actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![npm](https://img.shields.io/npm/v/llama.rn.svg)](https://www.npmjs.com/package/llama.rn/)
+[![npm](https://img.shields.io/npm/v/qubit.rn.svg)](https://www.npmjs.com/package/qubit.rn/)
 
 React Native binding of [llama.cpp](https://github.com/ggerganov/llama.cpp) - LLM inference in C/C++
 
@@ -23,7 +23,7 @@ React Native binding of [llama.cpp](https://github.com/ggerganov/llama.cpp) - LL
 ## Installation
 
 ```sh
-npm install llama.rn
+npm install qubit.rn
 ```
 
 `llama.rn` downloads the pre-built `ios/rnllama.xcframework` and `android/src/main/jniLibs` from the matching GitHub release during `postinstall`. Existing downloads are reused, and each archive is verified with SHA-256 before extraction.
@@ -34,14 +34,14 @@ Bun does not run dependency lifecycle scripts unless the package is trusted. If 
 
 ```json
 {
-  "trustedDependencies": ["llama.rn"]
+  "trustedDependencies": ["qubit.rn"]
 }
 ```
 
 If you prefer not to trust dependency lifecycle scripts, run the downloader manually before `npx pod-install` or your Android build:
 
 ```sh
-node ./node_modules/llama.rn/install/download-native-artifacts.js
+node ./node_modules/qubit.rn/install/download-native-artifacts.js
 ```
 
 #### iOS
@@ -86,7 +86,7 @@ module.exports = {
     plugins: [
       // ...
       [
-        'llama.rn',
+        'qubit.rn',
         // optional fields, below are the default values
         {
           enableEntitlements: true,
@@ -113,7 +113,7 @@ For get a GGUF model or quantize manually, see [`quantize`](https://github.com/g
 Load model info only:
 
 ```js
-import { loadLlamaModelInfo } from 'llama.rn'
+import { loadLlamaModelInfo } from 'qubit.rn'
 
 const modelPath = 'file://<path to gguf model>'
 console.log('Model Info:', await loadLlamaModelInfo(modelPath))
@@ -122,7 +122,7 @@ console.log('Model Info:', await loadLlamaModelInfo(modelPath))
 Initialize a Llama context & do completion:
 
 ```js
-import { initLlama } from 'llama.rn'
+import { initLlama } from 'qubit.rn'
 
 // Initial a Llama context with the model (may take a while)
 const context = await initLlama({
@@ -292,7 +292,7 @@ First, you need a multimodal model and its corresponding multimodal projector (m
 ### Initialize Multimodal Support
 
 ```js
-import { initLlama } from 'llama.rn'
+import { initLlama } from 'qubit.rn'
 
 // First initialize the model context
 const context = await initLlama({
@@ -448,7 +448,7 @@ console.log('Media positions:', tokenizeResult.chunk_pos_media)
 Example:
 
 ```js
-import { initLlama } from 'llama.rn'
+import { initLlama } from 'qubit.rn'
 
 const context = await initLlama({
   // ...params
@@ -535,7 +535,7 @@ ws ::= | " " | "\n" [ \t]{0,20}
 ```
 
 ```js
-import { initLlama } from 'llama.rn'
+import { initLlama } from 'qubit.rn'
 
 const gbnf = '...'
 
@@ -569,7 +569,7 @@ llama.rn supports slot-based parallel request processing for concurrent completi
 ### Usage
 
 ```js
-import { initLlama } from 'llama.rn'
+import { initLlama } from 'qubit.rn'
 
 const context = await initLlama({
   model: modelPath,
@@ -789,7 +789,7 @@ One request speaks one text. Long text is the app's to split (by sentence, say),
 ### Usage
 
 ```ts
-import { initLlama } from 'llama.rn'
+import { initLlama } from 'qubit.rn'
 
 const ctx = await initLlama({ model: backbonePath, n_gpu_layers: 99 })
 
