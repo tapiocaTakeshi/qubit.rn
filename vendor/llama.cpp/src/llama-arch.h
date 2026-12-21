@@ -203,6 +203,7 @@ enum llm_arch {
     LLM_ARCH_INKLING2,
     LLM_ARCH_INKLING2_LOOP,
     LLM_ARCH_DOMYN_EDGE,
+    LLM_ARCH_NEUROQUANTUM,
     LLM_ARCH_UNKNOWN,
 };
 
@@ -562,6 +563,10 @@ enum llm_kv {
     LLM_KV_DENSE_2_FEAT_OUT,
     LLM_KV_DENSE_3_FEAT_IN,
     LLM_KV_DENSE_3_FEAT_OUT,
+
+    // Qubit AI NeuroQuantum (QBNN)
+    LLM_KV_QBNN_RHO,
+    LLM_KV_QBNN_BLEND,
 };
 
 enum llm_tensor {
@@ -998,6 +1003,12 @@ enum llm_tensor {
     LLM_TENSOR_ROUTER_OUT,
     LLM_TENSOR_ATTN_V_GATE,
     LLM_TENSOR_ATTN_V_EXPS,
+    LLM_TENSOR_QBNN_UP,        // Qubit AI NeuroQuantum: QBNN layer 1 (W, b)
+    LLM_TENSOR_QBNN_UP_J,      // QBNN layer 1 entanglement tensor J (lambda folded in)
+    LLM_TENSOR_QBNN_UP_NORM,   // QBNN layer 1 LayerNorm
+    LLM_TENSOR_QBNN_DOWN,
+    LLM_TENSOR_QBNN_DOWN_J,
+    LLM_TENSOR_QBNN_DOWN_NORM,
     LLM_TENSOR_OUTPUT_LEXICAL, // Clef: Maps to the same tensor as LLM_TENSOR_OUTPUT but uses GET_ROWS operation
 };
 
