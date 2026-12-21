@@ -69,9 +69,12 @@
     "llama",
     "llama-2"
   ],
-  "repository": "https://github.com/tapiocaTakeshi/qubit.rn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tapiocaTakeshi/qubit.rn.git"
+  },
   "bin": {
-    "llama-rn-download-artifacts": "./install/download-native-artifacts.js"
+    "llama-rn-download-artifacts": "install/download-native-artifacts.js"
   },
   "author": "Jhen-Jie Hong <developer@jhen.me> (https://github.com/mybigday)",
   "license": "MIT",
