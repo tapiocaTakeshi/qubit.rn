@@ -199,6 +199,7 @@ static const std::map<llm_arch, const char *> LLM_ARCH_NAMES = {
     { LLM_ARCH_INKLING2,         "inkling2"         },
     { LLM_ARCH_INKLING2_LOOP,    "inkling2_loop"    },
     { LLM_ARCH_DOMYN_EDGE,       "domynedge"        },
+    { LLM_ARCH_NEUROQUANTUM,     "neuroquantum"     },
     { LLM_ARCH_UNKNOWN,          "(unknown)"        },
 };
 
@@ -492,6 +493,9 @@ static const std::map<llm_kv, const char *> LLM_KV_NAMES = {
     { LLM_KV_DENSE_2_FEAT_OUT,       "%s.dense_2_feat_out" },
     { LLM_KV_DENSE_3_FEAT_IN,        "%s.dense_3_feat_in"  },
     { LLM_KV_DENSE_3_FEAT_OUT,       "%s.dense_3_feat_out" },
+
+    { LLM_KV_QBNN_RHO,               "%s.qbnn.rho"   },
+    { LLM_KV_QBNN_BLEND,             "%s.qbnn.blend" },
 
     { LLM_KV_TOKENIZER_MODEL,                    "tokenizer.ggml.model"                    },
     { LLM_KV_TOKENIZER_PRE,                      "tokenizer.ggml.pre"                      },
@@ -996,6 +1000,12 @@ static const std::map<llm_tensor, const char *> LLM_TENSOR_NAMES = {
     { LLM_TENSOR_ATTN_V_GATE,                            "blk.%d.attn_v_gate" },
     { LLM_TENSOR_ATTN_V_EXPS,                            "blk.%d.attn_v_exps" },
     { LLM_TENSOR_OUTPUT_LEXICAL,                         "output" },
+    { LLM_TENSOR_QBNN_UP,                                "blk.%d.qbnn_up" },
+    { LLM_TENSOR_QBNN_UP_J,                              "blk.%d.qbnn_up_j" },
+    { LLM_TENSOR_QBNN_UP_NORM,                           "blk.%d.qbnn_up_norm" },
+    { LLM_TENSOR_QBNN_DOWN,                              "blk.%d.qbnn_down" },
+    { LLM_TENSOR_QBNN_DOWN_J,                            "blk.%d.qbnn_down_j" },
+    { LLM_TENSOR_QBNN_DOWN_NORM,                         "blk.%d.qbnn_down_norm" },
 };
 
 // declare information about the model weight tensors:
@@ -1451,6 +1461,12 @@ static const std::map<llm_tensor, llm_tensor_info> LLM_TENSOR_INFOS = {
     {LLM_TENSOR_ATTN_V_GATE,                {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
     {LLM_TENSOR_ATTN_V_EXPS,                {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT_ID}},
     {LLM_TENSOR_OUTPUT_LEXICAL,             {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_GET_ROWS}},
+    {LLM_TENSOR_QBNN_UP,                    {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_QBNN_UP_J,                  {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_QBNN_UP_NORM,               {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
+    {LLM_TENSOR_QBNN_DOWN,                  {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_QBNN_DOWN_J,                {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL_MAT}},
+    {LLM_TENSOR_QBNN_DOWN_NORM,             {LLM_TENSOR_LAYER_REPEATING, GGML_OP_MUL}},
 };
 
 LLM_KV::LLM_KV(llm_arch arch, const char * suffix) : arch(arch), suffix(suffix) {}

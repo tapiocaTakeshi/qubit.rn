@@ -817,6 +817,25 @@ struct llama_model_gpt2 : public llama_model_base {
     std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
 };
 
+struct llama_model_neuroquantum : public llama_model_base {
+    llama_model_neuroquantum(const struct llama_model_params & params) : llama_model_base(params) {}
+    void load_arch_hparams(llama_model_loader & ml) override;
+    void load_arch_tensors(llama_model_loader & ml) override;
+
+    struct graph : public llm_graph_context {
+        graph(const llm_graph_params & params);
+
+        ggml_tensor * build_qbnn_layer(ggml_tensor * h_prev,
+                ggml_tensor * w, ggml_tensor * b, ggml_tensor * j,
+                ggml_tensor * norm, ggml_tensor * norm_b, float rho, int il);
+    };
+
+    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+
+    float qbnn_rho   = 0.2f;
+    float qbnn_blend = 0.3f; // weight of the QBNN branch, standard FFN gets 1 - blend
+};
+
 struct llama_model_pockettts : public llama_model_base {
     llama_model_pockettts(const struct llama_model_params & params) : llama_model_base(params) {}
     void load_arch_hparams(llama_model_loader & ml) override;

@@ -411,6 +411,18 @@ struct llama_layer {
     struct ggml_tensor * ffn_gate_b = nullptr;
     struct ggml_tensor * ffn_down_b = nullptr; // b2
     struct ggml_tensor * ffn_up_b   = nullptr; // b3
+
+    // Qubit AI NeuroQuantum QBNN feed-forward branch
+    struct ggml_tensor * qbnn_up          = nullptr;
+    struct ggml_tensor * qbnn_up_b        = nullptr;
+    struct ggml_tensor * qbnn_up_j        = nullptr;
+    struct ggml_tensor * qbnn_up_norm     = nullptr;
+    struct ggml_tensor * qbnn_up_norm_b   = nullptr;
+    struct ggml_tensor * qbnn_down        = nullptr;
+    struct ggml_tensor * qbnn_down_b      = nullptr;
+    struct ggml_tensor * qbnn_down_j      = nullptr;
+    struct ggml_tensor * qbnn_down_norm   = nullptr;
+    struct ggml_tensor * qbnn_down_norm_b = nullptr;
     struct ggml_tensor * ffn_act    = nullptr;
     struct ggml_tensor * ffn_exp_probs_b = nullptr;
     struct ggml_tensor * ffn_exp_probs_b_vl = nullptr; // deepseek4 vision (bias for image tokens)
