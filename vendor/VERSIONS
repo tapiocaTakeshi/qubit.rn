@@ -7,8 +7,8 @@
 # vendor/llama.cpp is taken from qubit.cpp, a fork of ggml-org/llama.cpp.
 
 LLAMA_CPP_REPO=https://github.com/tapiocaTakeshi/qubit.cpp
-LLAMA_CPP_REF=86afcd151c059bffcebf74e441daf52a33b989fd
-LLAMA_CPP_COMMIT=86afcd151c059bffcebf74e441daf52a33b989fd
+LLAMA_CPP_REF=335f224da58a4a5a29acca600cbd81e4ebc5c98d
+LLAMA_CPP_COMMIT=335f224da58a4a5a29acca600cbd81e4ebc5c98d
 
 CODEC_CPP_REPO=https://github.com/mybigday/codec.cpp
 CODEC_CPP_REF=69887762ed3bb9ffcecaff332c8b78809aff61e0
